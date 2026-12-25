@@ -1,0 +1,6 @@
+{
+  "name": "TOKO CICIM",
+  "description": "Website order dan pricelist aplikasi premium TOKO CICIM — checkout langsung ke WhatsApp, testimoni real-time, dan panel admin pricelist.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

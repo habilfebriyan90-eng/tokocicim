@@ -1,0 +1,161 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable hardened helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'habilfebriyan90@gmail.com';
+    }
+
+    // UID check is cryptographically bound to Firebase Auth; email check strictly requires email_verified == true.
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isSignedIn() && (
+          request.auth.uid == 'YUu5SvJ0G7brxs0RJtrigbbyp903' ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        )
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidTestimoni(data) {
+      return data.keys().hasAll(['nama', 'rating', 'pesan', 'createdAt'])
+        && data.keys().hasOnly(['nama', 'rating', 'pesan', 'createdAt'])
+        && data.nama is string && data.nama.size() >= 1 && data.nama.size() <= 30
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.pesan is string && data.pesan.size() >= 1 && data.pesan.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['Streaming Film', 'Drama Pendek', 'Anime & Asia', 'Olahraga & TV', 'Lainnya'];
+    }
+
+    function isValidProduct(data, docId) {
+      return data.keys().hasAll(['id', 'name', 'category', 'logoKey', 'description', 'accentColor', 'order', 'active', 'plans', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'category', 'logoKey', 'description', 'accentColor', 'order', 'active', 'notes', 'plans', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == docId && data.id.size() >= 1 && data.id.size() <= 80 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.category is string && isValidCategory(data.category)
+        && data.logoKey is string && data.logoKey.size() >= 1 && data.logoKey.size() <= 40
+        && data.description is string && data.description.size() <= 200
+        && data.accentColor is string && data.accentColor.size() <= 20
+        && data.order is int && data.order >= 0 && data.order <= 10000
+        && data.active is bool
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.plans is list && data.plans.size() <= 60
+        && (data.plans.size() == 0 || data.plans[0] is map)
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSiteMusic(data) {
+      return data.keys().hasAll(['title', 'artist', 'sourceType', 'url', 'enabled', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'artist', 'sourceType', 'url', 'originalShortUrl', 'embedId', 'enabled', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.artist is string && data.artist.size() <= 60
+        && data.sourceType in ['tiktok', 'audio', 'youtube']
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 500
+        && data.url.matches('^(https?://.+|/audio/[a-zA-Z0-9_\\-]+\\.(mp3|m4a|wav|ogg))$')
+        && (!('originalShortUrl' in data) || (data.originalShortUrl is string && data.originalShortUrl.size() <= 500))
+        && (!('embedId' in data) || (data.embedId is string && data.embedId.size() <= 40))
+        && data.enabled is bool
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Startup connection probe ---
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // --- Storefront Music Settings (public read, admin write; zero PII) ---
+    match /settings/music {
+      allow get: if true;
+      allow create: if isSignedIn()
+        && isValidSiteMusic(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidSiteMusic(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'artist', 'sourceType', 'url', 'originalShortUrl', 'embedId', 'enabled', 'updatedAt'])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // --- Public Testimonials (no login required to read or create; zero PII) ---
+    match /testimoni/{testimoniId} {
+      allow list: if request.query.limit != null && request.query.limit <= 100;
+      allow get: if isValidId(testimoniId);
+      allow create: if isValidId(testimoniId)
+        && isValidTestimoni(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(testimoniId) && isAdmin();
+    }
+
+    // --- Real-Time Pricelist Catalog (public read, admin write; zero PII) ---
+    match /products/{productId} {
+      allow list: if request.query.limit != null && request.query.limit <= 150;
+      allow get: if isValidId(productId);
+      allow create: if isSignedIn()
+        && isValidId(productId)
+        && isValidProduct(incoming(), productId)
+        && incoming().updatedAt == request.time
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time)
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(productId)
+        && isValidProduct(incoming(), productId)
+        && incoming().id == existing().id
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'logoKey', 'description', 'accentColor', 'order', 'active', 'notes', 'plans', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isSignedIn() && isValidId(productId) && isAdmin();
+    }
+
+    // --- Admin Role Allowlist ---
+    match /admins/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isBootstrappedAdmin()
+        && isValidId(uid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && isValidId(uid);
+    }
+  }
+}

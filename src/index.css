@@ -1,0 +1,297 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Chewy", cursive, system-ui, sans-serif;
+  --font-sans: "Quicksand", system-ui, -apple-system, sans-serif;
+  --font-hand: "Caveat", cursive, system-ui, sans-serif;
+
+  --color-butter: #fff3b8;
+  --color-butter-soft: #fff9db;
+  --color-butter-deep: #f5d25d;
+  --color-sakura: #ffd1e1;
+  --color-sakura-soft: #ffecf3;
+  --color-sakura-deep: #e86b99;
+  --color-berry: #b83b6a;
+  --color-cream: #fffaf5;
+  --color-cocoa: #4a2d36;
+  --color-cocoa-soft: #754e5b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-cocoa);
+    background-color: #ffe8ef;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: transparent;
+    position: relative;
+  }
+}
+
+/* Fixed aesthetic background using user attachment + /background.jpg + pastel gradient fallback */
+.cicim-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #ffe8ef;
+  background-image:
+    url('/assets/aistudio/bbfa615b-19dc-4175-a806-45d484200f43_8ccbc2b4.jpeg'),
+    url('/background.jpg'),
+    linear-gradient(145deg, #fff3bd 0%, #ffdbe7 50%, #fff6cf 100%);
+  background-size: 420px auto, 420px auto, cover;
+  background-position: top center, top center, center;
+  background-repeat: repeat, repeat, no-repeat;
+  filter: saturate(1.22) contrast(1.08);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .cicim-bg-layer {
+    background-size: cover, cover, cover;
+    background-position: center, center, center;
+    background-repeat: no-repeat, no-repeat, no-repeat;
+  }
+}
+
+/* Almost invisible veil so the pink-yellow polka-dot background stays crystal clear */
+.cicim-bg-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: rgba(255, 252, 248, 0.04);
+  pointer-events: none;
+}
+
+/* Waving headline letters */
+@keyframes letterWave {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-7px) rotate(-2deg);
+  }
+  65% {
+    transform: translateY(3px) rotate(1.5deg);
+  }
+}
+
+.wave-letter {
+  display: inline-block;
+  animation: letterWave 2.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Shimmering store name */
+@keyframes shimmerSlide {
+  0% {
+    background-position: -220% center;
+  }
+  100% {
+    background-position: 220% center;
+  }
+}
+
+.shimmer-brand {
+  background-image: linear-gradient(
+    105deg,
+    #b83b6a 0%,
+    #e86b99 28%,
+    #f7be38 48%,
+    #fff4b8 54%,
+    #e86b99 72%,
+    #b83b6a 100%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmerSlide 4.2s linear infinite;
+}
+
+/* Typing cursor blink */
+@keyframes blinkCaret {
+  0%, 48% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.typing-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  background-color: #d64f82;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  animation: blinkCaret 0.9s steps(1, end) infinite;
+}
+
+/* Floating, gently spinning, and bouncing background emojis */
+@keyframes floatDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg) scale(1);
+  }
+  33% {
+    transform: translate3d(8px, -18px, 0) rotate(8deg) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-6px, -8px, 0) rotate(-3deg) scale(0.96);
+  }
+}
+
+@keyframes gentleBounce {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(12deg);
+  }
+}
+
+@keyframes slowSpinFloat {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(180deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(360deg);
+  }
+}
+
+.emoji-float {
+  animation: floatDrift 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.emoji-bounce {
+  animation: gentleBounce 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.emoji-spin {
+  animation: slowSpinFloat 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Tap heart burst particles */
+@keyframes heartPop {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.4) rotate(0deg);
+  }
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(var(--dx), var(--dy), 0) scale(1.2) rotate(var(--rot));
+  }
+}
+
+.heart-burst-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 60;
+  font-size: var(--size, 18px);
+  animation: heartPop 850ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Soft scroll reveal */
+.reveal-section {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Cute soft card surface */
+.cicim-card {
+  background: rgba(255, 252, 248, 0.9);
+  border: 1.5px solid rgba(232, 145, 178, 0.32);
+  box-shadow: 0 10px 28px -12px rgba(184, 59, 106, 0.16);
+}
+
+.cicim-card-hover {
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cicim-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -12px rgba(184, 59, 106, 0.24);
+  border-color: rgba(232, 107, 153, 0.55);
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .wave-letter,
+  .shimmer-brand,
+  .typing-caret,
+  .emoji-float,
+  .emoji-bounce,
+  .emoji-spin,
+  .heart-burst-particle {
+    animation: none !important;
+  }
+
+  .reveal-section {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .cicim-card-hover {
+    transition: none !important;
+  }
+
+  .cicim-card-hover:hover {
+    transform: none !important;
+  }
+}
+
+/* Clean custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #fff3f7;
+}
+::-webkit-scrollbar-thumb {
+  background: #f2b4cb;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #e86b99;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

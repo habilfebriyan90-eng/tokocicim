@@ -1,0 +1,204 @@
+{
+  "entities": {
+    "Testimoni": {
+      "title": "Testimoni",
+      "description": "Public customer review submitted without requiring login.",
+      "type": "object",
+      "properties": {
+        "nama": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Buyer display name (max 30 characters)."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating integer from 1 to 5."
+        },
+        "pesan": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Review message (max 300 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set at creation."
+        }
+      },
+      "required": ["nama", "rating", "pesan", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Premium application pricelist item managed in real-time by admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique product slug ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Application display name."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Streaming Film",
+            "Drama Pendek",
+            "Anime & Asia",
+            "Olahraga & TV",
+            "Lainnya"
+          ],
+          "description": "Product category."
+        },
+        "logoKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Logo renderer key."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Short app tagline."
+        },
+        "accentColor": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Brand hex accent color."
+        },
+        "order": {
+          "type": "integer",
+          "description": "Sort priority order."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the product is visible in the public pricelist."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional pricing note (e.g. renewal or FH surcharge)."
+        },
+        "plans": {
+          "type": "array",
+          "description": "List of available plans/durations (max 60)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set at creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set at update."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "logoKey",
+        "description",
+        "accentColor",
+        "order",
+        "active",
+        "plans",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Document granting admin access to a Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Verified email address of the admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "SiteMusic": {
+      "title": "SiteMusic",
+      "description": "Storefront background music player configuration editable by admins.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Song display title."
+        },
+        "artist": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Artist or creator handle."
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["tiktok", "audio", "youtube"],
+          "description": "Playback source type."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Full TikTok video URL, YouTube URL, or direct audio stream URL."
+        },
+        "originalShortUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional original share short URL."
+        },
+        "embedId": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Extracted TikTok video ID or YouTube video ID."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the floating music player is shown publicly."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set at update."
+        }
+      },
+      "required": ["title", "artist", "sourceType", "url", "enabled", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/testimoni/{testimoniId}": {
+      "schema": { "$ref": "#/entities/Testimoni" },
+      "description": "Permanent public customer testimonials."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Real-time editable premium app pricelist catalog."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Allowlisted admin UIDs for managing pricelist and moderating testimonials."
+    },
+    "/settings/music": {
+      "schema": { "$ref": "#/entities/SiteMusic" },
+      "description": "Permanent real-time music player settings edited by admins."
+    }
+  }
+}
