@@ -52,7 +52,16 @@ service cloud.firestore {
     }
 
     function isValidCategory(cat) {
-      return cat in ['Streaming Film', 'Drama Pendek', 'Anime & Asia', 'Olahraga & TV', 'Lainnya'];
+      return cat in [
+        'apps BikIn PintAr',
+        'apps MengEdit',
+        'apps mEnongton',
+        'Streaming Film',
+        'Drama Pendek',
+        'Anime & Asia',
+        'Olahraga & TV',
+        'Lainnya'
+      ];
     }
 
     function isValidProduct(data, docId) {

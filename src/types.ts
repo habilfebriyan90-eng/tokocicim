@@ -1,6 +1,9 @@
 import type { Timestamp } from 'firebase/firestore';
 
 export type ProductCategory =
+  | 'apps BikIn PintAr'
+  | 'apps MengEdit'
+  | 'apps mEnongton'
   | 'Streaming Film'
   | 'Drama Pendek'
   | 'Anime & Asia'
@@ -8,6 +11,9 @@ export type ProductCategory =
   | 'Lainnya';
 
 export const PRODUCT_CATEGORIES: ProductCategory[] = [
+  'apps BikIn PintAr',
+  'apps MengEdit',
+  'apps mEnongton',
   'Streaming Film',
   'Drama Pendek',
   'Anime & Asia',
@@ -95,7 +101,7 @@ export const STORE_INFO = {
   xUrl: 'https://x.com/falllngst4r',
   whatsappDisplay: '0895320335890',
   whatsappNumber: '62895320335890',
-  testiDriveUrl: 'https://drive.google.com/drive/folders/1G1rgHs-cOBP_CENwVr0YjepggrjwIio2',
+  testiChannelUrl: 'https://t.me/testicimmmm',
   avatarUrl: '/assets/aistudio/ava1_14f45dde.png',
   headerBannerUrl: '/assets/aistudio/header_wabis_1813b314.jpeg',
   backgroundUrl: '/background.jpg',

@@ -50,6 +50,9 @@
         "category": {
           "type": "string",
           "enum": [
+            "apps BikIn PintAr",
+            "apps MengEdit",
+            "apps mEnongton",
             "Streaming Film",
             "Drama Pendek",
             "Anime & Asia",

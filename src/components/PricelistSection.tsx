@@ -20,6 +20,30 @@ interface ProductCardProps {
   onAddToCart: (product: Product, plan: ProductPlan) => void;
 }
 
+const FEATURED_SECTIONS: {
+  key: ProductCategory;
+  title: string;
+  subtitle: string;
+}[] = [
+  {
+    key: 'apps BikIn PintAr',
+    title: '🍿 apps BikIn PintAr 🤪',
+    subtitle: 'AI super kece buat nugas, kerja, & ngoding sat-set',
+  },
+  {
+    key: 'apps MengEdit',
+    title: '🍿 apps MengEdit 🤪',
+    subtitle: 'Bikin foto, desain & video makin aesthetic pol',
+  },
+  {
+    key: 'apps mEnongton',
+    title: '🍿 apps mEnongton 🤪',
+    subtitle: 'Marathon film, series & drakor hemat anti iklan',
+  },
+];
+
+const FEATURED_KEYS = new Set<ProductCategory>(FEATURED_SECTIONS.map((s) => s.key));
+
 const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
   const groups = useMemo(() => {
     const seen = new Set<string>();
@@ -204,6 +228,90 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
   );
 };
 
+interface SectionRowProps {
+  title: string;
+  subtitle?: string;
+  items: Product[];
+  onAddToCart: (product: Product, plan: ProductPlan) => void;
+}
+
+const SectionRow: React.FC<SectionRowProps> = ({
+  title,
+  subtitle,
+  items,
+  onAddToCart,
+}) => {
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  if (items.length === 0) return null;
+
+  const scrollRow = (direction: 'left' | 'right') => {
+    const el = rowRef.current;
+    if (!el) return;
+    const distance = Math.max(320, el.clientWidth * 0.78);
+    el.scrollBy({
+      left: direction === 'left' ? -distance : distance,
+      behavior: 'smooth',
+    });
+  };
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex items-end justify-between gap-3 px-0.5">
+        <div className="min-w-0">
+          <h3 className="font-display text-2xl sm:text-[1.7rem] text-cocoa tracking-wide leading-tight drop-shadow-[0_1px_0_rgba(255,255,255,0.85)]">
+            {title}
+          </h3>
+          {subtitle && (
+            <p className="text-xs font-semibold text-cocoa-soft leading-snug">
+              {subtitle}
+            </p>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[11px] font-bold text-berry tabular-nums bg-white/85 border border-sakura/70 px-2.5 py-1 rounded-full">
+            {items.length} app
+          </span>
+          {items.length > 1 && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => scrollRow('left')}
+                aria-label={`Geser ${title} ke kiri`}
+                className="min-w-[36px] min-h-[36px] rounded-full bg-white/95 border border-sakura text-berry hover:bg-butter-soft shadow-sm flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollRow('right')}
+                aria-label={`Geser ${title} ke kanan`}
+                className="min-w-[36px] min-h-[36px] rounded-full bg-white/95 border border-sakura text-berry hover:bg-butter-soft shadow-sm flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div
+        ref={rowRef}
+        className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 pt-0.5 px-0.5 scroll-smooth items-stretch"
+      >
+        {items.map((product) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            onAddToCart={onAddToCart}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export const PricelistSection: React.FC<PricelistSectionProps> = ({
   products,
   loadingCloud,
@@ -213,7 +321,6 @@ export const PricelistSection: React.FC<PricelistSectionProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | ProductCategory>(
     'Semua',
   );
-  const trackRef = useRef<HTMLDivElement>(null);
 
   const visibleProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -233,26 +340,47 @@ export const PricelistSection: React.FC<PricelistSectionProps> = ({
       .sort((a, b) => a.order - b.order);
   }, [products, search, selectedCategory]);
 
+  const groupedSections = useMemo(() => {
+    const pintarItems = visibleProducts.filter((p) => p.category === 'apps BikIn PintAr');
+    const editItems = visibleProducts.filter((p) => p.category === 'apps MengEdit');
+    const coreNontonItems = visibleProducts.filter((p) => p.category === 'apps mEnongton');
+    const extraNontonItems = visibleProducts.filter((p) => !FEATURED_KEYS.has(p.category));
+    const nontonItems = [...coreNontonItems, ...extraNontonItems];
+
+    return [
+      {
+        key: 'apps BikIn PintAr' as ProductCategory,
+        title: '🍿 apps BikIn PintAr 🤪',
+        subtitle: 'AI super kece buat nugas, kerja, & ngoding sat-set',
+        items: pintarItems,
+      },
+      {
+        key: 'apps MengEdit' as ProductCategory,
+        title: '🍿 apps MengEdit 🤪',
+        subtitle: 'Bikin foto, desain & video makin aesthetic pol',
+        items: editItems,
+      },
+      {
+        key: 'apps mEnongton' as ProductCategory,
+        title: '🍿 apps mEnongton 🤪',
+        subtitle: 'Marathon film, series, drakor, anime & TV hemat anti iklan',
+        items: nontonItems,
+      },
+    ];
+  }, [visibleProducts]);
+
   const categories: ('Semua' | ProductCategory)[] = [
     'Semua',
     ...PRODUCT_CATEGORIES,
   ];
 
-  const scrollTrack = (direction: 'left' | 'right') => {
-    const el = trackRef.current;
-    if (!el) return;
-    const distance = Math.max(320, el.clientWidth * 0.78);
-    el.scrollBy({
-      left: direction === 'left' ? -distance : distance,
-      behavior: 'smooth',
-    });
-  };
+  const isGroupedView = selectedCategory === 'Semua' && !search.trim();
 
   return (
     <section id="pricelist" className="py-6 sm:py-8 scroll-mt-16">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Compact Heading + Arrow Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+        {/* Compact Heading */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
           <div>
             <p className="font-hand text-xl sm:text-2xl text-berry leading-none">
               Geser ke samping buat pilih aplikasi
@@ -262,41 +390,21 @@ export const PricelistSection: React.FC<PricelistSectionProps> = ({
             </h2>
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-2">
-            <span className="text-xs font-bold text-cocoa-soft tabular-nums">
-              {visibleProducts.length} aplikasi
-              {loadingCloud ? ' · sinkron...' : ''}
-            </span>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => scrollTrack('left')}
-                aria-label="Geser pricelist ke kiri"
-                className="min-w-[40px] min-h-[40px] rounded-full bg-white/95 border border-sakura text-berry hover:bg-butter-soft shadow-sm flex items-center justify-center active:scale-95 transition-all cursor-pointer"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollTrack('right')}
-                aria-label="Geser pricelist ke kanan"
-                className="min-w-[40px] min-h-[40px] rounded-full bg-white/95 border border-sakura text-berry hover:bg-butter-soft shadow-sm flex items-center justify-center active:scale-95 transition-all cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
+          <span className="text-xs font-bold text-cocoa-soft tabular-nums">
+            {visibleProducts.length} aplikasi
+            {loadingCloud ? ' · sinkron...' : ''}
+          </span>
         </div>
 
         {/* Compact Search & Filter Bar */}
-        <div className="cicim-card rounded-[1.5rem] p-3 mb-4 flex flex-col lg:flex-row lg:items-center gap-2.5">
+        <div className="cicim-card rounded-[1.5rem] p-3 mb-5 flex flex-col lg:flex-row lg:items-center gap-2.5">
           <div className="relative lg:w-72 shrink-0">
             <Search className="w-4 h-4 text-berry/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari Netflix, Viu, Disney+..."
+              placeholder="Cari ChatGPT, Canva, Netflix..."
               aria-label="Cari aplikasi premium"
               className="w-full min-h-[40px] pl-10 pr-9 rounded-full bg-white border border-sakura focus:border-berry focus:outline-none focus:ring-2 focus:ring-sakura/60 text-xs sm:text-sm font-medium text-cocoa placeholder:text-cocoa-soft/60"
             />
@@ -319,10 +427,7 @@ export const PricelistSection: React.FC<PricelistSectionProps> = ({
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => {
-                    setSelectedCategory(cat);
-                    trackRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
-                  }}
+                  onClick={() => setSelectedCategory(cat)}
                   className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     active
                       ? 'bg-berry text-white shadow-sm'
@@ -336,7 +441,7 @@ export const PricelistSection: React.FC<PricelistSectionProps> = ({
           </div>
         </div>
 
-        {/* Horizontal Landscape Carousel */}
+        {/* Grouped Landscape Carousels or Filtered Single Carousel */}
         {visibleProducts.length === 0 ? (
           <div className="cicim-card rounded-3xl p-8 text-center">
             <p className="text-3xl mb-1.5">🥺</p>
@@ -357,19 +462,29 @@ export const PricelistSection: React.FC<PricelistSectionProps> = ({
               Tampilkan Semua
             </button>
           </div>
-        ) : (
-          <div
-            ref={trackRef}
-            className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 pt-1 px-0.5 scroll-smooth items-stretch"
-          >
-            {visibleProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
+        ) : isGroupedView ? (
+          <div className="space-y-7">
+            {groupedSections.map((sec) => (
+              <SectionRow
+                key={sec.title}
+                title={sec.title}
+                subtitle={sec.subtitle}
+                items={sec.items}
                 onAddToCart={onAddToCart}
               />
             ))}
           </div>
+        ) : (
+          <SectionRow
+            title={
+              selectedCategory !== 'Semua'
+                ? FEATURED_SECTIONS.find((s) => s.key === selectedCategory)?.title ||
+                  selectedCategory
+                : `Hasil pencarian "${search.trim()}"`
+            }
+            items={visibleProducts}
+            onAddToCart={onAddToCart}
+          />
         )}
       </div>
     </section>

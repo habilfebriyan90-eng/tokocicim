@@ -274,12 +274,12 @@ export const TestimoniSection: React.FC<TestimoniSectionProps> = ({ isAdmin }) =
             </button>
 
             <a
-              href={STORE_INFO.testiDriveUrl}
+              href={STORE_INFO.testiChannelUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="min-h-[40px] px-3.5 py-2 rounded-full bg-white border border-sakura text-berry font-bold text-xs hover:bg-sakura-soft flex items-center gap-1.5 whitespace-nowrap"
             >
-              Bukti Drive
+              CH Testi Tele
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
 

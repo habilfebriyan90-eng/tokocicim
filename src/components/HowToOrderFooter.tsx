@@ -46,12 +46,12 @@ export const HowToOrderFooter: React.FC<HowToOrderFooterProps> = ({
             </a>
 
             <a
-              href={STORE_INFO.testiDriveUrl}
+              href={STORE_INFO.testiChannelUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-white border border-sakura text-berry hover:bg-sakura-soft flex items-center gap-1.5 whitespace-nowrap"
             >
-              Folder Testi
+              CH Testi Tele
               <ExternalLink className="w-3 h-3" />
             </a>
 

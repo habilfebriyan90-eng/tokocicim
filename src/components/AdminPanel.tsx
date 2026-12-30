@@ -220,7 +220,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setEditing({
       id: '',
       name: '',
-      category: 'Streaming Film',
+      category: 'apps BikIn PintAr',
       logoKey: 'custom',
       description: '',
       accentColor: '#e86b99',

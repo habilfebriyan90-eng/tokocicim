@@ -194,13 +194,32 @@ function StorefrontApp() {
     return unsub;
   }, []);
 
-  // Merge cloud products over built-in defaults (cloud always wins for matching IDs)
+  // Merge cloud products over built-in defaults (cloud always wins for matching IDs,
+  // except untouched legacy pre-update seed docs for the 7 apps mEnongton items).
   const mergedProducts = useMemo(() => {
+    const LEGACY_MENONGTON_PLAN_IDS: Record<string, string> = {
+      netflix: 'nf-norenew-note',
+      'amazon-prime': 'ap-sh-1m-4u',
+      youtube: 'yt-mix-4m',
+      'disney-plus': 'dp-pre-1d6u',
+      viu: 'viu-anl-1d',
+      loklok: 'll-bsh-1d',
+      'we-tv': 'wt-sh-1m8u',
+    };
+
     const map = new Map<string, Product>();
     for (const def of DEFAULT_PRODUCTS) {
       map.set(def.id, { ...def, source: 'default' });
     }
     for (const cp of cloudProducts) {
+      const legacyPlanId = LEGACY_MENONGTON_PLAN_IDS[cp.id];
+      const isUntouchedLegacySeed =
+        Boolean(legacyPlanId) &&
+        cp.category !== 'apps mEnongton' &&
+        cp.plans.some((pl) => pl.id === legacyPlanId);
+      if (isUntouchedLegacySeed) {
+        continue;
+      }
       map.set(cp.id, { ...cp, source: 'cloud' });
     }
     return Array.from(map.values()).sort((a, b) => a.order - b.order);
